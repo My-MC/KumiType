@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '${{ matrix.python }}'
           enable-cache: true
-          version: "0.13.5"
+          version: "0.13.10"
       - run: uv sync --locked --extra dev
       - run: uv run --locked ruff check src tests scripts
       - run: uv run --locked mypy src
