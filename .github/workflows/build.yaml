@@ -21,7 +21,8 @@ permissions:
   contents: read
 jobs:
   build:
-    uses: ./.github/workflows/build-fonts.yaml
+    # Relative workflow syntax keeps caller and callee at the same commit.
+    uses: ./.github/workflows/build-fonts.yaml # zizmor: ignore[self-repository]
     with:
       families: ${{ inputs.families }}
       bases: ${{ inputs.bases }}

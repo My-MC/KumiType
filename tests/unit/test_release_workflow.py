@@ -15,6 +15,30 @@ def support():
     return module
 
 
+def test_release_workflows_reject_tag_caches_and_use_pinned_actions():
+    import re
+    import yaml
+
+    root = SCRIPT.parents[1] / '.github/workflows'
+    for name in ['build-fonts.yaml', 'release.yaml']:
+        workflow = yaml.safe_load((root / name).read_text())
+        assert workflow['permissions'] == {'contents': 'read'}
+        for job in workflow['jobs'].values():
+            for step in job.get('steps', []):
+                action = step.get('uses', '')
+                if action:
+                    assert re.fullmatch(r'[\w-]+/[\w-]+@[0-9a-f]{40}', action)
+                if action.startswith('actions/cache@'):
+                    assert step['if'] == "github.ref_type != 'tag'"
+                if action.startswith('actions/checkout@'):
+                    assert step['with']['persist-credentials'] is False
+                if action.startswith('astral-sh/setup-uv@'):
+                    assert step['with']['enable-cache'] is False
+                    assert step['with']['version'] == '0.13.10'
+                    assert step['with']['python-version'] == '3.14.7'
+                assert not re.search(r'\$\{\{\s*(?:inputs|matrix|github)\.', step.get('run', ''))
+
+
 def test_matrix_uses_validated_registry_ids():
     from kumitype.config import load
     config = load(SCRIPT.parents[1] / 'config/build.yaml')
